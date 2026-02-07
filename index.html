@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard ชั่วโมงงาน — v1.4.14 (noUser)</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="brand-classic cols-fixed">
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>Dashboard ชั่วโมงงาน</h1>
+        <div class="sub">รวมชั่วโมงทำงานจากไฟล์ Excel/CSV — v1.4.14 (noUser)</div>
+      </div>
+      <div class="clock-wrap">
+        <div id="clock" class="clock">—</div>
+      </div>
+    </div>
+    <div id="secureMsg" class="secure-msg" style="display:none"></div>
+  </header>
+
+  <div class="toolbar grouped">
+    <section class="tb-files">
+      <h3>ไฟล์</h3>
+      <div class="group-body">
+        <label class="upload">
+          อัปโหลดไฟล์ (.xlsx/.xls/.csv)
+          <input id="upload" type="file" accept=".xlsx,.xls,.csv" />
+        </label>
+        <div class="auto-file-controls">
+          <button id="btnLinkAuto" class="btn apply">Link Auto File</button>
+          <button id="btnUnlinkAuto" class="btn reset" style="display:none">Unlink</button>
+          <button id="btnRefreshAuto" class="btn info" style="display:none">Refresh Now</button>
+          <select id="refreshIntervalSelect" title="ตั้งเวลารีเฟรช">
+            <option value="15">Interval: 15 นาที</option>
+            <option value="30">30 นาที</option>
+            <option value="60">60 นาที</option>
+          </select>
+          <span id="linkedFileName" style="display:none"></span>
+        </div>
+        <div class="btn-row">
+          <button id="btnExportCSV" class="btn info">Export CSV</button>
+          <button id="btnExportXLSX" class="btn info">Export XLSX</button>
+          <button id="btnClear" class="btn clear">Clear Data</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tb-display">
+      <h3>การแสดงผล</h3>
+      <div class="group-body">
+        <div class="btn-row">
+          <button id="btnLine" class="btn line">Line</button>
+          <button id="btnBar" class="btn bar">Bar</button>
+          <button id="btnDownload" class="btn download">Download Daily PNG</button>
+          <button id="btnDownloadQuarter" class="btn download">Download Quarterly PNG</button>
+        </div>
+        <div class="btn-row">
+          <span class="label">เลือกตาราง:</span>
+          <button id="btnShowDaily" class="btn apply">รายวัน</button>
+          <button id="btnShowMonthly" class="btn apply">รายเดือน</button>
+          <button id="btnShowQuarterly" class="btn apply">รายไตรมาส</button>
+          <button id="btnShowTotal" class="btn apply">รวมทั้งหมด</button>
+        </div>
+        <div class="btn-row">
+          <span class="label">ซ่อน/แสดงกราฟ:</span>
+          <button id="btnToggleDailyChart" class="btn reset">Daily Chart</button>
+          <button id="btnToggleQuarterChart" class="btn reset">Quarterly Chart</button>
+        </div>
+        <div class="btn-row">
+          <span class="label">ฟอนต์:</span>
+          <button id="btnFontDown" class="btn reset">A−</button>
+          <button id="btnFontUp" class="btn reset">A+</button>
+          <button id="btnClearAllFilters" class="btn danger" title="เคลียร์ตัวกรองทั้งหมด">Clear Filters All</button>
+        </div>
+        <div class="btn-row">
+          <span class="label">คัดลอกตาราง:</span>
+          <select id="copyScope">
+            <option value="current">ตามมุมมองปัจจุบัน</option>
+            <option value="date">เฉพาะช่วงวันที่</option>
+            <option value="employees">เฉพาะรายชื่อที่เลือก</option>
+          </select>
+          <button id="btnCopyDaily" class="btn info">Copy Daily</button>
+          <button id="btnCopyMonthly" class="btn info">Copy Monthly</button>
+          <button id="btnCopyQuarterly" class="btn info">Copy Quarterly</button>
+          <button id="btnCopyTotal" class="btn info">Copy Total</button>
+        </div>
+        <div class="btn-row">
+          <span class="label">ความกว้างคอลัมน์:</span>
+          <select id="colWidthMode" title="โหมดความกว้างคอลัมน์">
+            <option value="fixed">Fixed</option>
+            <option value="auto">Auto-fit</option>
+          </select>
+        </div>
+        <div class="filter-row">
+          <label>ทีม:
+            <select id="teamSelect">
+              <option value="all">ทั้งหมด</option>
+              <option value="BQST-Technician">BQST-Technician</option>
+              <option value="BQST-EO.">BQST-EO.</option>
+            </select>
+          </label>
+          <label>ย่อยทีม:
+            <select id="subTeamSelect">
+              <option value="all">ทั้งหมด</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+              <option value="C2">C2</option>
+            </select>
+          </label>
+          <label>ค้นหาชื่อ:
+            <input id="employeeSearch" type="text" placeholder="พิมพ์ชื่อพนักงาน" />
+          </label>
+          <label>จัดเรียงรวมชั่วโมง:
+            <select id="sortOrder">
+              <option value="desc">มาก → น้อย</option>
+              <option value="asc">น้อย → มาก</option>
+            </select>
+          </label>
+        </div>
+        <div class="filter-row">
+          <label>ช่วงวันที่:
+            <input id="startDate" type="date" />
+            <span class="to">→</span>
+            <input id="endDate" type="date" />
+          </label>
+          <div class="filter-actions">
+            <button id="applyFilter" class="btn apply">Apply</button>
+            <button id="resetFilter" class="btn reset">Reset (ช่วงวันที่/รายชื่อ)</button>
+          </div>
+        </div>
+        <div class="filter-row">
+          <label>เลือกพนักงาน (กด Ctrl/Shift เพื่อเลือกหลายคน):
+            <select id="employeeSelect" multiple size="8" style="min-width:240px"></select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="tb-theme">
+      <h3>ธีมและสี (สำหรับผู้ดูแลระบบ)</h3>
+      <div class="group-body">
+        <div class="admin-login">
+          <label>ผู้ใช้: <input id="adminUser" type="text" placeholder="User" /></label>
+          <label>รหัสผ่าน: <input id="adminPass" type="password" placeholder="Password" /></label>
+          <button id="btnAdminLogin" class="btn info">Login Admin</button>
+          <button id="btnAdminLogout" class="btn reset" disabled>LogOut</button>
+          <span id="adminStatus" class="admin-status"></span>
+        </div>
+        <div class="btn-row">
+          <button id="btnDark" class="btn dark" disabled>Dark Mode</button>
+          <div class="colorctl">
+            Tint:
+            <select id="darkTintSelect" disabled>
+              <option value="blue">Blue</option>
+              <option value="emerald">Emerald</option>
+              <option value="amber">Amber</option>
+              <option value="violet">Violet</option>
+            </select>
+          </div>
+          <div class="colorctl">
+            Brand:
+            <select id="brandThemeSelect" disabled>
+              <option value="classic">Classic</option>
+              <option value="company">Company</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <div class="colorctl">
+            Text:
+            <input id="chartTextColor" type="color" value="#f8fafc" disabled />
+          </div>
+          <div class="colorctl">
+            Grid:
+            <input id="gridColor" type="color" value="#334155" disabled />
+          </div>
+          <div class="colorctl">
+            Palette:
+            <select id="paletteSelect" disabled>
+              <option value="vivid">Vivid</option>
+              <option value="ocean">Ocean</option>
+              <option value="emerald">Emerald</option>
+              <option value="amber">Amber</option>
+              <option value="pastel">Pastel</option>
+            </select>
+          </div>
+          <div class="colorctl">
+            หน่วยแสดงผล:
+            <select id="displayUnitSelect">
+              <option value="hour">ชั่วโมง</option>
+              <option value="minute">นาที</option>
+            </select>
+          </div>
+          <button id="btnSaveSettings" class="btn save" disabled>Save Settings</button>
+          <button id="btnAddUser" class="btn info" style="display:none">AddUser</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="chart-area">
+    <div id="dailyChartContainer" class="chart-wrap">
+      <canvas id="workChart"></canvas>
+      <div id="message" class="message"></div>
+    </div>
+    <div id="quarterChartContainer" class="chart-wrap">
+      <canvas id="quarterChart"></canvas>
+    </div>
+  </div>
+
+  <div id="dailyContainer" class="table-container">
+    <h4 id="dailyTitle">ตารางรายวัน (ชั่วโมง)</h4>
+    <table id="dailyTable" class="table-daily table-sticky">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="monthlyContainer" class="table-container">
+    <h4 id="monthlyTitle">ตารางรายเดือน (ชั่วโมง / วันทำงาน / เฉลี่ยต่อวัน / % เดือน)</h4>
+    <table id="monthlyTable" class="table-monthly table-sticky">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="quarterlyContainer" class="table-container">
+    <h4 id="quarterlyTitle">ตารางรายไตรมาส (ชั่วโมง / % ไตรมาส / วันทำงานเฉลี่ยต่อวัน)</h4>
+    <table id="quarterlyTable" class="table-sticky">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div id="totalContainer" class="table-container">
+    <h4 id="totalTitle">ตารางรวมชั่วโมงทั้งหมด</h4>
+    <table id="totalTable" class="table-sticky">
+      <thead></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

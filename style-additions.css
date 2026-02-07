@@ -1,0 +1,38 @@
+
+/* ===== Percent bar (ตารางรายเดือน) ===== */
+:root {
+  --pct-grad-start: #22c55e;
+  --pct-grad-end:   #3b82f6;
+  --pct-bar-height: 8px;
+  --pct-bar-radius: 6px;
+  --pct-bar-alpha: 1;
+}
+.theme-ocean   { --pct-grad-start:#06b6d4; --pct-grad-end:#2563eb; }
+.theme-emerald { --pct-grad-start:#22c55e; --pct-grad-end:#16a34a; }
+.theme-amber   { --pct-grad-start:#f59e0b; --pct-grad-end:#f97316; }
+.theme-violet  { --pct-grad-start:#a78bfa; --pct-grad-end:#8b5cf6; }
+.theme-danger  { --pct-grad-start:#ef4444; --pct-grad-end:#f59e0b; }
+.cell-pct { position: relative; min-width: 90px; padding: 6px; text-align: right; }
+.cell-pct .bar { position: absolute; left: 6px; right: 6px; top: 50%; transform: translateY(-50%); height: var(--pct-bar-height); border-radius: var(--pct-bar-radius); opacity: var(--pct-bar-alpha); width: 0%; background: linear-gradient(90deg, var(--pct-grad-start), var(--pct-grad-end)); }
+.cell-pct .bar.dynamic { background: linear-gradient(90deg, var(--bar-start), var(--bar-end)); }
+.cell-pct.low  .val { color: #fca5a5; }
+.cell-pct.mid  .val { color: #fdba74; }
+.cell-pct.high .val { color: #86efac; }
+.cell-pct .val { position: relative; z-index: 1; font-weight: 600; letter-spacing: .1px; }
+
+/* ===== Readability: header horizontal, wrap, zebra, dense ===== */
+.table-monthly thead th { white-space: normal; writing-mode: horizontal-tb; line-height: 1.35; padding: 8px 10px; }
+.table-monthly thead tr.month-group th { font-size: calc(var(--fs) + 1px); }
+.table-monthly thead tr.subhead th { font-size: var(--fs); }
+.table-monthly tbody tr:nth-child(odd)  { background: #0e1527; }
+.table-monthly tbody tr:nth-child(even) { background: #0b1220; }
+body.dense .table-monthly td, body.dense .table-monthly th { padding: 4px 6px; }
+body.dense { --fs: 11px; }
+.table-monthly tbody td.group-end { border-right: 2px solid #3a4a66; }
+.table-monthly td.num { text-align: right; }
+.table-monthly td.name { text-align: left; }
+.cell-pct .val::after { content: attr(data-tip); position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 6px); background: #111827; color: #cbd5e1; border: 1px solid #334155; padding: 6px 8px; border-radius: 8px; font-size: calc(var(--fs) - 1px); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s ease; }
+.cell-pct .val:hover::after { opacity: 1; }
+.metric-toggle { display: inline-flex; gap: 6px; align-items: center; margin: 6px 0; }
+.metric-toggle .btn { background: #334155; color: #fff; padding: 6px 8px; border-radius: 8px; border: 1px solid #475569; cursor: pointer; font-size: var(--fs); }
+.metric-toggle .btn.active { background: linear-gradient(135deg, #2563eb, #3b82f6); border-color: #1d4ed8; }
